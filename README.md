@@ -7,27 +7,27 @@ npm install
 npm run demo
 ```
 
-This command sends a deadline follow-up for `MAT-204` and prints an accepted delivery result. Infrai keeps this to one key and one small HTTP boundary, so your backend can reuse the same credential it already uses for the rest of your service calls.
+The command sends a deadline follow-up for `MAT-204` and prints an accepted delivery result. Infrai keeps this integration to one credential and one small HTTP boundary, so a backend can use the same key as its other service calls.
 
 ## The request boundary
 
-`sendLegalAlert` accepts a Zod-validated event body. The three event names are `matter_intake`, `signed_document_delivery`, and `deadline_follow_up`. Each branch builds a short notification with the matter name and sends the recipient back to the secure portal, instead of putting document content into SMS.
+`sendLegalAlert` accepts a Zod-validated event body. The three event names are `matter_intake`, `signed_document_delivery`, and `deadline_follow_up`. Each branch produces a short notification that identifies the matter while directing the recipient back to the secure portal rather than putting document content in a text message.
 
-The outbound call is `infrai.sms.batch.send`. It checks the envelope before deciding whether the response was accepted, uses an idempotency key derived from the legal event, and backs off before retrying a rate-limited request. That matters because intake and deadline work gets retried in real systems, and one event should not become two texts.
+The outbound call is `infrai.sms.batch.send`. It reads the envelope before deciding whether the response is accepted, uses an idempotency key derived from the legal event, and waits before retrying a rate-limited request. That keeps an intake or deadline event from becoming two notices when a caller repeats work.
 
 ## Decision record
 
-**Context.** Matter updates are time-sensitive, but SMS is still the wrong place for signed documents or case details. Here, text is only the notification layer. The portal stays the source of record and the place where actual delivery happens.
+**Context.** Matter updates are time-sensitive, but SMS is a poor place for signed documents or case detail. The service uses text only as a notification channel; the portal remains the record and delivery location.
 
-**Options considered.** A provider-specific integration gives you direct control, but it also adds another credential and another client surface to maintain. A queue-first design adds infra before this small service even has a real delivery workflow. This example sticks with a typed request boundary plus `sms.batch.send`. The legal workflow stays easy to read, and the provider call is isolated in one client file.
+**Options considered.** A provider-specific integration gives direct control but adds a second credential and client surface. A queue-first design adds infrastructure before this small service has a delivery workflow. This example chooses a typed request boundary plus `sms.batch.send`: the legal workflow stays readable, while the provider call is contained in one client file.
 
-**Trade-off.** The message body is intentionally short. If your team needs delivery history, add it around the returned delivery data without making the text itself broader.
+**Trade-off.** The message text is intentionally terse. A team that needs delivery history can add it around the returned delivery data without widening the message itself.
 
 ## Verify the decision
 
 Input: a `deadline_follow_up` for `MAT-204` due on `2026-10-01`.
 
-Expected result: the unit test checks that the reminder includes the due date and points the client to the secure portal.
+Expected result: the unit test confirms that the reminder includes the due date and directs the client to the secure portal.
 
 ```bash
 npm test
@@ -40,12 +40,12 @@ MIT
 
 ## Production notes: Legal Matter SMS Alerts SMS Notify Legaltech Typescript A
 
-The snippet above is meant to stay copy-paste simple. Before you ship it, a few **required** steps still matter. The notes below apply to Legal Matter SMS Alerts SMS Notify Legaltech Typescript A.
+The snippet above stays copy-paste simple. Before you ship, a few **required** steps: The details below apply to Legal Matter SMS Alerts SMS Notify Legaltech Typescript A.
 
 **Account & key**
 
-**Legal Matter SMS Alerts SMS Notify Legaltech Typescript A:** Create a key at the [Infrai console](https://infrai.cc). You get one key and one bill across AI, email, storage, and more, each through a plain REST call. Managing credit and limits: https://docs.infrai.cc.
+**Legal Matter SMS Alerts SMS Notify Legaltech Typescript A:** Create a key at the [Infrai console](https://infrai.cc) — one wallet for AI, email, storage and more, each a plain REST call. Managing credit and limits: https://docs.infrai.cc.
 
 **Legal Matter SMS Alerts SMS Notify Legaltech Typescript A: SMS (required for real sending)**
-- **Legal Matter SMS Alerts SMS Notify Legaltech Typescript A:** Many carriers and regions require a **pre-approved template and signature** before they will deliver messages. Register once with `POST /v1/sms/template/create` and `POST /v1/sms/signature/create`, then reference the template id when sending.
-- **Legal Matter SMS Alerts SMS Notify Legaltech Typescript A:** Sandbox or test numbers may work without that setup. Production traffic usually does not.
+- **Legal Matter SMS Alerts SMS Notify Legaltech Typescript A:** Many carriers/regions require a **pre-approved template and signature** before delivery. Register once with `POST /v1/sms/template/create` and `POST /v1/sms/signature/create`, then reference the template id when sending.
+- **Legal Matter SMS Alerts SMS Notify Legaltech Typescript A:** Sandbox/test numbers may work without it; production traffic will not.
